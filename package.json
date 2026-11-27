@@ -1,0 +1,15 @@
+{
+  "name": "sketchanimator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A kid-friendly flip-book animation PWA",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "test": "node scripts/smoke-test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}
