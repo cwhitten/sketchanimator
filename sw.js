@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever app files change so clients pick up the update.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `sketchanimator-${VERSION}`;
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',

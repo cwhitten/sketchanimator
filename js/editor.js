@@ -345,7 +345,9 @@ export class Editor {
   }
 
   scrollToCurrent() {
-    const tile = this.strip.querySelectorAll('.frame-tile')[this.current];
+    // On the last frame, reveal the + tile too so kids can always keep adding frames.
+    const last = this.current === this.project.frames.length - 1;
+    const tile = last ? this.strip.querySelector('.add-tile') : this.strip.querySelectorAll('.frame-tile')[this.current];
     tile?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   }
 

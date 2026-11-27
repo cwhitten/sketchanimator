@@ -182,6 +182,38 @@ try {
     check(b && b.x >= 0 && b.x + b.width <= 390, `"${label}" visible on phone top bar`);
   }
   if (shots) await phone.screenshot({ path: `${shots}/7-phone.png` });
+
+  // Regression: many frames must never push controls off-screen (iPad portrait + landscape).
+  for (const vp of [{ width: 820, height: 1180 }, { width: 1180, height: 820 }]) {
+    const c = await browser.newContext({ viewport: vp, hasTouch: true });
+    const t = await c.newPage();
+    t.on('pageerror', (e) => errors.push(e.message));
+    await t.goto(URL_);
+    await t.tap('.new-card');
+    await t.waitForSelector('.add-tile');
+    for (let i = 0; i < 29; i++) await t.tap('.add-tile'); // tapping works only if + stays reachable
+    const n = await t.$$eval('.frame-tile', (x) => x.length);
+    await t.waitForTimeout(700); // let the smooth strip scroll settle
+    const layout = await t.evaluate(() => {
+      const offscreen = [...document.querySelectorAll('.topbar button, .tools button, .frame-actions button')]
+        .filter((b) => { const r = b.getBoundingClientRect(); return r.width && (r.left < 0 || r.right > innerWidth + 0.5); })
+        .map((b) => b.getAttribute('aria-label'));
+      const f = document.querySelector('.frames');
+      return { pageW: document.querySelector('.editor').scrollWidth, vw: innerWidth, offscreen,
+        stripScrolls: f.scrollWidth > f.clientWidth && f.scrollLeft > 0,
+        plusVisible: (() => { const a = document.querySelector('.add-tile').getBoundingClientRect(), r = f.getBoundingClientRect(); return a.right <= r.right + 1 && a.left >= r.left - 1; })() };
+    });
+    const tag = `${vp.width}x${vp.height}`;
+    check(n === 30, `${tag}: 30 frames added by tapping +`);
+    check(layout.pageW <= layout.vw, `${tag}: page stays within screen width (${layout.pageW} <= ${layout.vw})`);
+    check(layout.offscreen.length === 0, `${tag}: all controls on-screen${layout.offscreen.length ? ' — off: ' + layout.offscreen : ''}`);
+    check(layout.plusVisible, `${tag}: + tile stays visible after adding many frames`);
+    check(layout.stripScrolls, `${tag}: frame strip scrolls instead of widening the page`);
+    await t.tap('.play-btn');
+    check(await t.$eval('.editor', (e) => e.classList.contains('playing')), `${tag}: play reachable with 30 frames`);
+    if (shots) await t.screenshot({ path: `${shots}/8-many-frames-${tag}.png` });
+    await c.close();
+  }
 } finally {
   check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await browser.close();

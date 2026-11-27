@@ -118,6 +118,8 @@ button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 /* ---------------- Editor ---------------- */
 .editor {
   display: grid;
+  /* minmax(0,1fr): never let content (e.g. a long frame strip) widen the page past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
 }
@@ -249,6 +251,7 @@ button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 
 /* ---------------- Timeline ---------------- */
 .timeline {
+  min-width: 0;
   display: flex; align-items: center; gap: 8px;
   padding: 8px 10px;
   background: var(--panel);
@@ -258,6 +261,9 @@ button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
   display: flex; align-items: center; gap: 10px;
   flex: 1; min-width: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
   padding: 8px 6px;
   scrollbar-width: thin;
 }
